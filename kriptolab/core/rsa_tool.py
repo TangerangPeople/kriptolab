@@ -50,6 +50,8 @@ def rsa_encrypt(public_pem: bytes, message: str) -> str:
         raise InvalidInputError("Kunci publik tidak valid") from exc
     if not isinstance(public_key, rsa.RSAPublicKey):
         raise InvalidInputError("Kunci publik tidak valid")
+    if public_key.key_size < KEY_SIZE:
+        raise InvalidInputError("Kunci publik tidak valid (minimal RSA-2048)")
     return base64.b64encode(public_key.encrypt(data, _PADDING)).decode("ascii")
 
 

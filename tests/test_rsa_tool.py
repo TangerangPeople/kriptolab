@@ -69,3 +69,15 @@ def test_bad_base64(keys):
 def test_token_with_whitespace(keys):  # Review Focus 2
     priv, pub = keys
     assert rsa.rsa_decrypt(priv, "\n " + rsa.rsa_encrypt(pub, "ok") + " \n") == "ok"
+
+
+def test_small_public_key_rejected():
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa as crsa
+
+    small = crsa.generate_private_key(public_exponent=65537, key_size=1024)
+    pem = small.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    with pytest.raises(InvalidInputError, match="minimal RSA-2048"):
+        rsa.rsa_encrypt(pem, "x" * 100)

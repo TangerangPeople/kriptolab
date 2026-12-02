@@ -138,6 +138,8 @@ def render_rsa() -> None:
         c2.download_button(
             "Unduh private_key.pem", priv, file_name="private_key.pem", key="rsa_dl_priv"
         )
+        with st.expander("Lihat kunci privat"):
+            st.code(priv.decode("ascii"), language=None)
         st.caption("Jaga kunci privat. Jangan dibagikan.")
 
     st.subheader("2. Enkripsi (pakai kunci publik)")

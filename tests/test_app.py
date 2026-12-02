@@ -50,3 +50,10 @@ def test_aes_text_roundtrip_via_ui():
     at.button(key="aes_text_btn").click().run()
     assert not at.exception
     assert at.code[0].value == "rahasia negara"
+
+
+def test_rsa_private_key_visible_after_generate():
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.button(key="rsa_gen_btn").click().run()
+    assert not at.exception
+    assert any("BEGIN PRIVATE KEY" in c.value for c in at.code)
