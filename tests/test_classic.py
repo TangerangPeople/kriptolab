@@ -34,3 +34,35 @@ def test_caesar_steps():
     steps = caesar_steps("Hi!", 3)
     assert [(s.source, s.result, s.shift) for s in steps] == [("H", "K", 3), ("i", "l", 3)]
     assert [s.result for s in caesar_steps("Kl", 3, decrypt=True)] == ["H", "i"]
+
+
+from kriptolab.core.classic import vigenere_decrypt, vigenere_encrypt, vigenere_steps  # noqa: E402
+from kriptolab.core.errors import InvalidInputError  # noqa: E402
+
+
+def test_vigenere_known_vector():
+    assert vigenere_encrypt("ATTACKATDAWN", "LEMON") == "LXFOPVEFRNHR"
+
+
+def test_vigenere_key_case_insensitive_and_skips_nonletters():
+    assert vigenere_encrypt("attack at dawn", "lemon") == "lxfopv ef rnhr"
+    assert vigenere_encrypt("ATTACKATDAWN", "le-mon 1") == "LXFOPVEFRNHR"
+
+
+def test_vigenere_roundtrip_unicode():  # Review Focus 1
+    t = "Rahasia négara 🔐 no. 7"
+    assert vigenere_decrypt(vigenere_encrypt(t, "KUNCI"), "KUNCI") == t
+
+
+@pytest.mark.parametrize("bad_key", ["", "123", "  !! "])
+def test_vigenere_invalid_key(bad_key):
+    with pytest.raises(InvalidInputError, match="Kunci Vigenère harus berisi huruf"):
+        vigenere_encrypt("abc", bad_key)
+
+
+def test_vigenere_steps():
+    steps = vigenere_steps("AT", "LE")
+    assert [(s.source, s.key, s.shift, s.result) for s in steps] == [
+        ("A", "L", 11, "L"),
+        ("T", "E", 4, "X"),
+    ]
